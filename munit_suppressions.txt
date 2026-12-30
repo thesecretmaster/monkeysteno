@@ -1,0 +1,26 @@
+{
+   munit_internal_post_fork
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   fun:malloc
+   fun:munit_maybe_concat
+   fun:munit_test_runner_run_test
+   fun:munit_test_runner_run_suite
+   fun:munit_test_runner_run
+   fun:munit_suite_main_custom
+   fun:munit_suite_main
+   fun:main
+}
+{
+   munit_internal_post_fork_2
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   fun:realloc
+   fun:munit_parameters_add
+   fun:munit_test_runner_run_test
+   fun:munit_test_runner_run_suite
+   fun:munit_test_runner_run
+   fun:munit_suite_main_custom
+   fun:munit_suite_main
+   fun:main
+}

@@ -1,0 +1,11 @@
+main
+main_o0
+serial
+test_exe
+inotify
+util
+english.json
+dict_mgmt.log
+vg.out
+*.tmp.*
+*.o
