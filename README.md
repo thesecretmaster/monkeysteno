@@ -33,6 +33,7 @@ I'm happy to review any human contributions, especially in the following areas:
 - Extended steno support
 - MacOS / Windows support (I develop on Linux)
 - Addition of a configuration file
+- Support for window resizing
 - CI + release GitHub actions workflows
 - Improved test coverage
 - Bug-fixes of any variety
