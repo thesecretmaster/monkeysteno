@@ -8,9 +8,14 @@
 #include "json_parser.h"
 #include <stdio.h>
 
+// #define DEBUG_QUOTE_ID 6583
+
 const char quotes_key[] = "quotes";
 const char text_key[] = "text";
 const char length_key[] = "length";
+#ifdef DEBUG_QUOTE_ID
+const char id_key[] = "id";
+#endif
 
 #define BOOKMARK_PAGE_SIZE 4096
 
@@ -58,6 +63,9 @@ char *mt_random(int *len) {
     int total_bookmarks = 0;
     json_step(jp);
     int pending_bookmark;
+#ifdef DEBUG_QUOTE_ID
+    int target_offs = -1;
+#endif
     while (!ended_quotes) {
         json_skip_space(jp);
         pending_bookmark = json_bookmark(jp);
@@ -83,6 +91,18 @@ char *mt_random(int *len) {
         json_skip_space(jp);
         while (!ended_quote && json_parse_object_kv(jp, &s)) {
             // printf("Quote key %.*s\n", s->len, s->s);
+#ifdef DEBUG_QUOTE_ID
+            if (s->len == sizeof(id_key) - 1 && memcmp(s->s, id_key, sizeof(id_key) - 1) == 0) {
+                if (!json_try_parse_number(jp, &n)) {
+                    printf("Failed to parse number ");
+                    json_parser_print_state(jp);
+                } else {
+                    if (n == DEBUG_QUOTE_ID) {
+                        target_offs = pending_bookmark;
+                    }
+                }
+            } else
+#endif
             if (s->len == sizeof(length_key) - 1 && memcmp(s->s, length_key, sizeof(length_key) - 1) == 0) {
                 json_try_parse_number(jp, &n);
                 if (n > 300.0) {
@@ -117,10 +137,14 @@ char *mt_random(int *len) {
         bookmark_idx -= BOOKMARK_PAGE_SIZE;
     }
     json_restore(jp, page->bookmarks[bookmark_idx]);
+#ifdef DEBUG_QUOTE_ID
+    if (target_offs != -1)
+        json_restore(jp, target_offs);
+#endif
     json_step(jp);
     json_skip_space(jp);
     bool ended_quote = false;
-    struct json_string *v;
+    struct json_string *v = NULL;
     while (!ended_quote && json_parse_object_kv(jp, &s)) {
         // printf("Quote key %.*s\n", s->len, s->s);
         if (s->len == sizeof(text_key) - 1 && memcmp(s->s, text_key, sizeof(text_key) - 1) == 0) {
@@ -133,6 +157,8 @@ char *mt_random(int *len) {
         json_skip_space(jp);
     }
     munmap(base, fs.st_size);
+    if (v == NULL)
+        return NULL;
     // TODO: Make uniform string type
     if (len != NULL)
         *len = v->len;

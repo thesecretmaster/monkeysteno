@@ -33,8 +33,7 @@ const wchar_t wsteno_order[] = L"#STKPWHRAO*EUFRPBLGTSDZ";
 #define CLIPPY_HEIGHT 8
 #define LIVE_HEIGHT 4
 
-void mvwaddstr_wrap(WINDOW *win, char *str) {
-    int len = strlen(str);
+void mvwaddstr_wrap(WINDOW *win, char *str, int len) {
     int x, y;
     getyx(win, y, x);
     int cols = getmaxx(win) - 1;
@@ -189,13 +188,12 @@ bool render_wpm_string(struct test_stats *stats, WINDOW* wpm) {
 
 void start_test(struct test_state *state, WINDOW *main) {
     state->textblock = mt_random(&state->textblock_len);
-    // char textblock[] = "So, the gods don't hand out all their gifts at once, not build and brains and flowing speech to all. One man may fail to impress us with his looks but a god can crown words with beauty, charm, and men look on with delight when he speaks out. Never faltering, filled with winning self-control, he shines forth at assembly grounds and people gaze at him like a god when he walks through the streets.";
 
     // state->textblock = "I ate a cat.";
     // state->textblock_len = strlen(state->textblock);
 
     wattrset(main, A_DIM);
-    mvwaddstr_wrap(main, state->textblock);
+    mvwaddstr_wrap(main, state->textblock, state->textblock_len);
     wmove(main, 0, 0);
 
     state->pos = 0;
@@ -226,8 +224,8 @@ enum test_status input_test(struct test_state *state, struct test_stats *stats, 
             wmove(main, y, x);
             wechochar(main, state->textblock[state->pos - state->offset]);
             wattrset(main, A_DIM | COLOR_PAIR(0));
-            mvwaddstr_wrap(main, state->textblock + state->pos - state->offset + 1);
-            mvwaddstr_wrap(main, "                                                                         ");
+            mvwaddstr_wrap(main, state->textblock + state->pos - state->offset + 1, state->textblock_len - (state->pos - state->offset + 1));
+            waddstr(main, "                                                                         ");
             wmove(main, y, x);
         } else {
             wmove(main, y, x);
@@ -280,8 +278,8 @@ enum test_status input_test(struct test_state *state, struct test_stats *stats, 
         int x, y;
         getyx(main, y, x);
         wattrset(main, A_DIM | COLOR_PAIR(0));
-        mvwaddstr_wrap(main, state->textblock + state->pos - state->offset);
-        mvwaddstr_wrap(main, "                                                                         ");
+        mvwaddstr_wrap(main, state->textblock + state->pos - state->offset, state->textblock_len - (state->pos - state->offset));
+        waddstr(main, "                                                                         ");
         wmove(main, y, x);
     }
 
